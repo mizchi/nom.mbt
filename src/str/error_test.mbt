@@ -1,7 +1,7 @@
 ///|
 test "string error location" {
   let input = "abx\nc"[:]
-  let parser = @nom.pair(tag("ab"[:]), tag("c"[:]))
+  let parser = @nom.pair(@str.tag("ab"[:]), @str.tag("c"[:]))
   match parser(input) {
     Err(@nom.Err::Error(err)) => {
       assert_eq(@nom.string_error_offset(input, err), 2)

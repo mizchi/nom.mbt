@@ -1,6 +1,11 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "mizchi/nom"
 
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
 // Values
 pub fn[I : InputLen, O] all_consuming((I) -> Result[(O, I), Err[ParseError[I]]]) -> (I) -> Result[(O, I), Err[ParseError[I]]]
 
@@ -8,7 +13,7 @@ pub fn[I, O] alt(Array[(I) -> Result[(O, I), Err[ParseError[I]]]]) -> (I) -> Res
 
 pub fn[I, O] alt2((I) -> Result[(O, I), Err[ParseError[I]]], (I) -> Result[(O, I), Err[ParseError[I]]]) -> (I) -> Result[(O, I), Err[ParseError[I]]]
 
-pub fn bytes_error_offset(BytesView, ParseError[BytesView]) -> Int
+pub fn bytes_error_offset(BytesView, ParseError[BytesView]) -> Int32
 
 pub fn[I, O] complete((I) -> Result[(O, I), Err[ParseError[I]]]) -> (I) -> Result[(O, I), Err[ParseError[I]]]
 
@@ -48,9 +53,9 @@ pub fn[I : InputLen, O, S] separated_list0((I) -> Result[(S, I), Err[ParseError[
 
 pub fn[I : InputLen, O, S] separated_list1((I) -> Result[(S, I), Err[ParseError[I]]], (I) -> Result[(O, I), Err[ParseError[I]]]) -> (I) -> Result[(Array[O], I), Err[ParseError[I]]]
 
-pub fn string_error_location(StringView, ParseError[StringView]) -> (Int, Int, Int)
+pub fn string_error_location(StringView, ParseError[StringView]) -> (Int32, Int32, Int32)
 
-pub fn string_error_offset(StringView, ParseError[StringView]) -> Int
+pub fn string_error_offset(StringView, ParseError[StringView]) -> Int32
 
 pub fn[I, O1, O2] terminated((I) -> Result[(O1, I), Err[ParseError[I]]], (I) -> Result[(O2, I), Err[ParseError[I]]]) -> (I) -> Result[(O1, I), Err[ParseError[I]]]
 
@@ -65,15 +70,15 @@ pub fn[I, O, O2] value(O2, (I) -> Result[(O, I), Err[ParseError[I]]]) -> (I) -> 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) enum Err[E] {
   Error(E)
   Failure(E)
   Incomplete(Needed)
 }
-pub impl[E : Eq] Eq for Err[E]
 pub impl[E : Show] Show for Err[E]
-pub impl[E : ToJson] ToJson for Err[E]
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) enum ErrorKind {
   Tag
   Take
@@ -88,18 +93,16 @@ pub(all) enum ErrorKind {
   Many0
   Custom(String)
 }
-pub impl Eq for ErrorKind
 pub impl Show for ErrorKind
-pub impl ToJson for ErrorKind
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) enum Needed {
   Unknown
-  Size(Int)
+  Size(Int32)
 }
-pub impl Eq for Needed
 pub impl Show for Needed
-pub impl ToJson for Needed
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct ParseError[I] {
   input : I
   kind : ErrorKind
@@ -107,9 +110,7 @@ pub struct ParseError[I] {
 }
 pub fn[I] ParseError::new(I, ErrorKind) -> Self[I]
 pub fn[I] ParseError::with_context(Self[I], String) -> Self[I]
-pub impl[I : Eq] Eq for ParseError[I]
 pub impl[I : Show] Show for ParseError[I]
-pub impl[I : ToJson] ToJson for ParseError[I]
 
 // Type aliases
 pub type IResult[I, O] = Result[(O, I), Err[ParseError[I]]]
@@ -118,8 +119,7 @@ pub type Parser[I, O] = (I) -> Result[(O, I), Err[ParseError[I]]]
 
 // Traits
 pub trait InputLen {
-  length(Self) -> Int
+  fn length(Self) -> Int32
 }
 pub impl InputLen for BytesView
 pub impl InputLen for StringView
-

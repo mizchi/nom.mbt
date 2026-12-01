@@ -1,5 +1,5 @@
 import {
   "mizchi/nom",
   "moonbitlang/core/bench",
-  "moonbitlang/core/strconv",
+  "moonbitlang/core/string",
 }

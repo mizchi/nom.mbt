@@ -6,7 +6,7 @@ pub fn tag(expected : StringView) -> @nom.Parser[StringView, StringView] {
       Err(@nom.Err::Incomplete(@nom.Needed::Size(expected.length())))
     } else if input.has_prefix(expected) {
       let len = expected.length()
-      Ok((input.view(end_offset=len), input.view(start_offset=len)))
+      Ok((input.exact_view(end=len), input.exact_view(start=len)))
     } else {
       Err(@nom.Err::Error(@nom.ParseError::new(input, @nom.ErrorKind::Tag)))
     }
@@ -14,8 +14,8 @@ pub fn tag(expected : StringView) -> @nom.Parser[StringView, StringView] {
 }
 
 ///|
-/// Take a fixed number of code units
-pub fn take(count : Int) -> @nom.Parser[StringView, StringView] {
+/// Take a fixed number of UTF-16 code units. A split surrogate pair is an error.
+pub fn take(count : Int32) -> @nom.Parser[StringView, StringView] {
   fn(input) {
     if count < 0 || input.length() < count {
       if count < 0 {
@@ -23,8 +23,10 @@ pub fn take(count : Int) -> @nom.Parser[StringView, StringView] {
       } else {
         Err(@nom.Err::Incomplete(@nom.Needed::Size(count)))
       }
+    } else if input.get_view(end=count) is Some(prefix) {
+      Ok((prefix, input.exact_view(start=count)))
     } else {
-      Ok((input.view(end_offset=count), input.view(start_offset=count)))
+      Err(@nom.Err::Error(@nom.ParseError::new(input, @nom.ErrorKind::Take)))
     }
   }
 }
@@ -41,7 +43,7 @@ pub fn take_while(pred : (Char) -> Bool) -> @nom.Parser[StringView, StringView] 
         break
       }
     }
-    Ok((input.view(end_offset=consumed), input.view(start_offset=consumed)))
+    Ok((input.exact_view(end=consumed), input.exact_view(start=consumed)))
   }
 }
 
@@ -67,7 +69,7 @@ fn take_while_ascii(
       break
     }
     let consumed = index - start
-    Ok((input.view(end_offset=consumed), input.view(start_offset=consumed)))
+    Ok((input.exact_view(end=consumed), input.exact_view(start=consumed)))
   }
 }
 
@@ -124,7 +126,7 @@ fn one_of_ascii_table(table : Array[Bool]) -> @nom.Parser[StringView, Char] {
       if cu <= 0x7f {
         let ch = cu.unsafe_to_char()
         if table[ch.to_int()] {
-          Ok((ch, input.view(start_offset=1)))
+          Ok((ch, input.exact_view(start=1)))
         } else {
           Err(
             @nom.Err::Error(@nom.ParseError::new(input, @nom.ErrorKind::Char)),
@@ -171,7 +173,7 @@ pub fn satisfy(pred : (Char) -> Bool) -> @nom.Parser[StringView, Char] {
       Some(ch) =>
         if pred(ch) {
           let offset = ch.utf16_len()
-          Ok((ch, input.view(start_offset=offset)))
+          Ok((ch, input.exact_view(start=offset)))
         } else {
           Err(
             @nom.Err::Error(@nom.ParseError::new(input, @nom.ErrorKind::Char)),
@@ -196,7 +198,7 @@ fn one_of2(a : Char, b : Char) -> @nom.Parser[StringView, Char] {
       Some(ch) =>
         if ch == a || ch == b {
           let offset = ch.utf16_len()
-          Ok((ch, input.view(start_offset=offset)))
+          Ok((ch, input.exact_view(start=offset)))
         } else {
           Err(
             @nom.Err::Error(@nom.ParseError::new(input, @nom.ErrorKind::Char)),
@@ -225,14 +227,14 @@ pub fn none_of(chars : StringView) -> @nom.Parser[StringView, Char] {
 }
 
 ///|
-fn scan_ascii_space(input : StringView) -> Int {
+fn scan_ascii_space(input : StringView) -> Int32 {
   let s = input.data()
   let start = input.start_offset()
   let end = start + input.length()
   let mut index = start
   while index < end {
     let cu = s.unsafe_get(index)
-    if cu == ' ' || cu is ('\t'..='\r') {
+    if cu == ' ' || cu is ('\t'..<='\r') {
       index += 1
     } else {
       break
@@ -245,7 +247,7 @@ fn scan_ascii_space(input : StringView) -> Int {
 /// Zero or more ASCII whitespace
 pub fn space0(input : StringView) -> @nom.IResult[StringView, StringView] {
   let consumed = scan_ascii_space(input)
-  Ok((input.view(end_offset=consumed), input.view(start_offset=consumed)))
+  Ok((input.exact_view(end=consumed), input.exact_view(start=consumed)))
 }
 
 ///|
@@ -261,7 +263,7 @@ pub fn space1(input : StringView) -> @nom.IResult[StringView, StringView] {
       )
     }
   } else {
-    Ok((input.view(end_offset=consumed), input.view(start_offset=consumed)))
+    Ok((input.exact_view(end=consumed), input.exact_view(start=consumed)))
   }
 }
 

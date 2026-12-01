@@ -1,7 +1,7 @@
 ///|
 test "calculator basic" {
   let input = "1 + 2 * 3"[:]
-  match @nom.all_consuming(parse_calc)(input) {
+  match @nom.all_consuming(@str.parse_calc)(input) {
     Ok((value, rest)) => {
       assert_eq(value, 7)
       assert_true(rest.is_empty())
@@ -13,7 +13,7 @@ test "calculator basic" {
 ///|
 test "calculator parens" {
   let input = "(1 + 2) * 3"[:]
-  match @nom.all_consuming(parse_calc)(input) {
+  match @nom.all_consuming(@str.parse_calc)(input) {
     Ok((value, rest)) => {
       assert_eq(value, 9)
       assert_true(rest.is_empty())
@@ -25,7 +25,7 @@ test "calculator parens" {
 ///|
 test "calculator unary" {
   let input = "-2 + 5"[:]
-  match @nom.all_consuming(parse_calc)(input) {
+  match @nom.all_consuming(@str.parse_calc)(input) {
     Ok((value, rest)) => {
       assert_eq(value, 3)
       assert_true(rest.is_empty())
@@ -37,7 +37,7 @@ test "calculator unary" {
 ///|
 test "calculator unary parens" {
   let input = "-(1 + 2) * 3"[:]
-  match @nom.all_consuming(parse_calc)(input) {
+  match @nom.all_consuming(@str.parse_calc)(input) {
     Ok((value, rest)) => {
       assert_eq(value, -9)
       assert_true(rest.is_empty())
@@ -49,7 +49,7 @@ test "calculator unary parens" {
 ///|
 test "calculator modulo" {
   let input = "2 * 3 % 4 + 5"[:]
-  match @nom.all_consuming(parse_calc)(input) {
+  match @nom.all_consuming(@str.parse_calc)(input) {
     Ok((value, rest)) => {
       assert_eq(value, 7)
       assert_true(rest.is_empty())
@@ -61,7 +61,7 @@ test "calculator modulo" {
 ///|
 test "calculator power" {
   let input = "2 ^ 3 ^ 2"[:]
-  match @nom.all_consuming(parse_calc)(input) {
+  match @nom.all_consuming(@str.parse_calc)(input) {
     Ok((value, rest)) => {
       assert_eq(value, 512)
       assert_true(rest.is_empty())

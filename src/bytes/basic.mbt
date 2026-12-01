@@ -18,7 +18,7 @@ pub fn tag(expected : BytesView) -> @nom.Parser[BytesView, BytesView] {
 
 ///|
 /// Take a fixed number of bytes
-pub fn take(count : Int) -> @nom.Parser[BytesView, BytesView] {
+pub fn take(count : Int32) -> @nom.Parser[BytesView, BytesView] {
   fn(input) {
     if count < 0 || input.length() < count {
       if count < 0 {
@@ -81,7 +81,7 @@ pub fn take_while1(pred : (Byte) -> Bool) -> @nom.Parser[BytesView, BytesView] {
 
 ///|
 /// Find the first index of a byte pattern
-fn find_subslice(input : BytesView, needle : BytesView) -> Int? {
+fn find_subslice(input : BytesView, needle : BytesView) -> Int32? {
   let nlen = needle.length()
   if nlen == 0 {
     return None
@@ -111,13 +111,13 @@ fn find_subslice(input : BytesView, needle : BytesView) -> Int? {
 
 ///|
 /// Find the first index using Boyer-Moore-Horspool
-fn find_subslice_bmh(input : BytesView, needle : BytesView) -> Int? {
+fn find_subslice_bmh(input : BytesView, needle : BytesView) -> Int32? {
   let nlen = needle.length()
   let ilen = input.length()
   if nlen == 0 || ilen < nlen {
     return None
   }
-  let table : Array[Int] = Array::make(256, nlen)
+  let table : Array[Int32] = Array::make(256, nlen)
   let last_idx = nlen - 1
   let mut i = 0
   while i < last_idx {
@@ -258,7 +258,7 @@ pub fn is_not(bytes : BytesView) -> @nom.Parser[BytesView, BytesView] {
 }
 
 ///|
-fn scan_ascii_space(input : BytesView) -> Int {
+fn scan_ascii_space(input : BytesView) -> Int32 {
   let len = input.length()
   let mut i = 0
   while i < len {
@@ -302,5 +302,5 @@ pub fn space1(input : BytesView) -> @nom.IResult[BytesView, BytesView] {
 ///|
 /// One or more ASCII digits
 pub fn digit1(input : BytesView) -> @nom.IResult[BytesView, BytesView] {
-  take_while1(b => b is (b'0'..=b'9'))(input)
+  take_while1(b => b is (b'0'..<=b'9'))(input)
 }

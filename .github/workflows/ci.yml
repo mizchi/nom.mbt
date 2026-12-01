@@ -4,22 +4,24 @@ on:
   push:
     branches:
       - main
-      - "codex/**"
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Install MoonBit CLI
         run: |
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
-      - name: Moon update
-        run: moon update
-      - name: Moon check
-        run: moon check --deny-warn --target js
-      - name: Moon test
-        run: moon test --target js
+      - name: Check, build, and test every target
+        run: |
+          moon fmt --check
+          moon check --target all --deny-warn
+          moon build --target all
+          moon test --target all

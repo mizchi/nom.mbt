@@ -1,13 +1,21 @@
 ///|
 /// Streaming buffer for BytesView parsers
+#derive(Debug, Eq)
 pub struct Stream {
   buf : Bytes
-} derive(Show, Eq)
+}
+
+///|
+pub impl Show for Stream with fn output(self, logger) {
+  logger.write_string("{buf: ")
+  logger.write_object(self.buf)
+  logger.write_char('}')
+}
 
 ///|
 /// Create an empty stream buffer
 pub fn Stream::new() -> Stream {
-  { buf: Bytes::default() }
+  { buf: Default::default(), }
 }
 
 ///|
@@ -34,9 +42,9 @@ pub fn Stream::feed(self : Stream, chunk : BytesView) -> Stream {
   if chunk.length() == 0 {
     self
   } else if self.buf.length() == 0 {
-    { buf: chunk.to_bytes() }
+    { buf: chunk.to_owned(), }
   } else {
-    { buf: self.buf + chunk.to_bytes() }
+    { buf: self.buf + chunk.to_owned(), }
   }
 }
 
@@ -49,9 +57,9 @@ pub fn[O] Stream::parse(
   let input = self.buf[:]
   match parser(input) {
     Ok((value, rest)) => {
-      let remaining = rest.to_bytes()
+      let remaining = rest.to_owned()
       let rest_view = remaining[:]
-      (Ok((value, rest_view)), { buf: remaining })
+      (Ok((value, rest_view)), { buf: remaining, })
     }
     Err(err) => (Err(err), self)
   }
