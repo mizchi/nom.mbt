@@ -1,5 +1,6 @@
+///|
 priv enum Token {
-  Number(Int)
+  Number(Int32)
   Plus
   Minus
   Star
@@ -10,17 +11,20 @@ priv enum Token {
   RParen
 }
 
-type CalcResult[O] = Result[(O, Int), @nom.Err[@nom.ParseError[StringView]]]
+///|
+type CalcResult[O] = Result[(O, Int32), @nom.Err[@nom.ParseError[StringView]]]
 
+///|
 fn err_at(
   input : StringView,
-  offset : Int,
+  offset : Int32,
   kind : @nom.ErrorKind,
 ) -> @nom.Err[@nom.ParseError[StringView]] {
-  @nom.Err::Error(@nom.ParseError::new(input.view(start_offset=offset), kind))
+  @nom.Err::Error(@nom.ParseError::new(input.exact_view(start=offset), kind))
 }
 
-fn skip_ws_ascii(input : StringView, offset : Int, len : Int) -> Int {
+///|
+fn skip_ws_ascii(input : StringView, offset : Int32, len : Int32) -> Int32 {
   let mut i = offset
   while i < len {
     match input.get_char(i) {
@@ -36,7 +40,8 @@ fn skip_ws_ascii(input : StringView, offset : Int, len : Int) -> Int {
   i
 }
 
-fn lex_number(input : StringView, start : Int, len : Int) -> (Int, Int) {
+///|
+fn lex_number(input : StringView, start : Int32, len : Int32) -> (Int32, Int32) {
   let mut i = start
   let mut value = 0
   while i < len {
@@ -54,7 +59,12 @@ fn lex_number(input : StringView, start : Int, len : Int) -> (Int, Int) {
   (value, i)
 }
 
-fn lex_token(input : StringView, offset : Int, len : Int) -> CalcResult[Token] {
+///|
+fn lex_token(
+  input : StringView,
+  offset : Int32,
+  len : Int32,
+) -> CalcResult[Token] {
   let i = skip_ws_ascii(input, offset, len)
   if i >= len {
     Err(@nom.Err::Incomplete(@nom.Needed::Size(1)))
@@ -83,9 +93,14 @@ fn lex_token(input : StringView, offset : Int, len : Int) -> CalcResult[Token] {
   }
 }
 
-fn pow_int(base : Int, exp : Int) -> Int {
+///|
+fn pow_int(base : Int32, exp : Int32) -> Int32 {
   if exp <= 0 {
-    if exp == 0 { 1 } else { 0 }
+    if exp == 0 {
+      1
+    } else {
+      0
+    }
   } else {
     let mut acc = 1
     let mut i = 0
@@ -97,11 +112,12 @@ fn pow_int(base : Int, exp : Int) -> Int {
   }
 }
 
+///|
 fn lex_infix(
   input : StringView,
-  offset : Int,
-  len : Int,
-) -> Result[(Token, Int)?, @nom.Err[@nom.ParseError[StringView]]] {
+  offset : Int32,
+  len : Int32,
+) -> Result[(Token, Int32)?, @nom.Err[@nom.ParseError[StringView]]] {
   let i = skip_ws_ascii(input, offset, len)
   if i >= len {
     Ok(None)
@@ -131,7 +147,8 @@ fn lex_infix(
   }
 }
 
-fn apply_infix(op : Token, lhs : Int, rhs : Int) -> Int {
+///|
+fn apply_infix(op : Token, lhs : Int32, rhs : Int32) -> Int32 {
   match op {
     Plus => lhs + rhs
     Minus => lhs - rhs
@@ -143,11 +160,12 @@ fn apply_infix(op : Token, lhs : Int, rhs : Int) -> Int {
   }
 }
 
+///|
 fn parse_prefix(
   input : StringView,
-  offset : Int,
-  len : Int,
-) -> CalcResult[Int] {
+  offset : Int32,
+  len : Int32,
+) -> CalcResult[Int32] {
   match lex_token(input, offset, len) {
     Ok((tok, next)) =>
       match tok {
@@ -178,12 +196,13 @@ fn parse_prefix(
   }
 }
 
+///|
 fn parse_expr_bp(
   input : StringView,
-  offset : Int,
-  len : Int,
-  min_bp : Int,
-) -> CalcResult[Int] {
+  offset : Int32,
+  len : Int32,
+  min_bp : Int32,
+) -> CalcResult[Int32] {
   match parse_prefix(input, offset, len) {
     Ok((value, next)) => {
       let mut acc = value
@@ -222,13 +241,14 @@ fn parse_expr_bp(
   }
 }
 
-///| Public calculator parser
-pub fn parse_calc(input : StringView) -> @nom.IResult[StringView, Int] {
+///|
+/// Public calculator parser
+pub fn parse_calc(input : StringView) -> @nom.IResult[StringView, Int32] {
   let len = input.length()
   match parse_expr_bp(input, 0, len, 0) {
     Ok((value, next)) => {
       let end = skip_ws_ascii(input, next, len)
-      Ok((value, input.view(start_offset=end)))
+      Ok((value, input.exact_view(start=end)))
     }
     Err(err) => Err(err)
   }

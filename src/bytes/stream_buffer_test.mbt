@@ -1,7 +1,7 @@
 ///|
 test "bytes stream buffer retry" {
-  let parser = tag(b"abc"[:])
-  let stream0 = Stream::new()
+  let parser = @bytes.tag(b"abc"[:])
+  let stream0 = @bytes.Stream::new()
   let stream1 = stream0.feed(b"a"[:])
   let (res1, stream1b) = stream1.parse(parser)
   match res1 {
@@ -22,8 +22,8 @@ test "bytes stream buffer retry" {
 
 ///|
 test "bytes stream buffer keeps remainder" {
-  let parser = tag(b"ab"[:])
-  let stream = Stream::new().feed(b"abXY"[:])
+  let parser = @bytes.tag(b"ab"[:])
+  let stream = @bytes.Stream::new().feed(b"abXY"[:])
   let (res, next) = stream.parse(parser)
   match res {
     Ok((_, rest)) => {
